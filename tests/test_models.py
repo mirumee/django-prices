@@ -39,6 +39,36 @@ def test_taxed_money_field_instance_init_by_taxed_money_object():
     assert instance.price_gross == Money(30, "BTC")
 
 
+def test_taxed_money_save_and_delete_with_foreign_key(db):
+    price = TaxedMoney(Money(25, "USD"), Money(30, "USD"))
+    parent = Model(price=price)
+    parent.save()
+    child_price = TaxedMoney(Money(10, "BTC"), Money(12, "BTC"))
+    child = NullModel(price=child_price, parent=parent)
+    child.save()
+
+    saved = NullModel.objects.select_related("parent").get(pk=child.pk)
+    assert saved.price == child_price
+    assert saved.parent.price == price
+
+    parent.delete()
+    assert not Model.objects.exists()
+    assert not NullModel.objects.filter(pk=child.pk).exists()
+
+
+def test_taxed_money_save_with_update_fields(db):
+    parent = Model.objects.create()
+    child = NullModel.objects.create(parent=parent)
+    price = TaxedMoney(Money("10.50", "USD"), Money("12.60", "USD"))
+    child.price = price
+    child.parent = None
+    child.save(update_fields=["price_net_amount", "price_gross_amount", "currency"])
+
+    child.refresh_from_db()
+    assert child.price == price
+    assert child.parent_id == parent.pk
+
+
 def test_get_default_values():
     object_with_defaults = Model()
     net = Money(Model.DEFAULT_NET, Model.DEFAULT_CURRENCY)

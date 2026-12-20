@@ -37,6 +37,17 @@ class Model(models.Model):
     )
 ```
 
+When using `save(update_fields=...)`, list the database fields that store the
+amounts and currency. The following call saves a change to `instance.price`
+on the model above.
+
+```python
+instance.save(update_fields=["price_net_amount", "price_gross_amount", "currency"])
+```
+
+For `instance.price_net` alone, use `update_fields=["price_net_amount", "currency"]`.
+The two amounts in this example share the same currency.
+
 And forms:
 
 ```python

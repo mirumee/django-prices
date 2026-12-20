@@ -33,6 +33,7 @@ class Model(models.Model):
 class NullModel(models.Model):
     DEFAULT_CURRENCY = "BTC"
 
+    parent = models.ForeignKey(Model, on_delete=models.CASCADE, null=True)
     currency = models.CharField(
         max_length=3, default=DEFAULT_CURRENCY, choices=AVAILABLE_CURRENCIES
     )
